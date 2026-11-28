@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-knowledge-bot"
+version = "0.1.0"
+description = "Personal Telegram knowledge bot foundation"
+requires-python = ">=3.12"
+dependencies = [
+    "aiogram>=3.33,<4",
+    "aiohttp-socks>=0.9,<1",
+    "reportlab>=4.4,<5",
+    "yt-dlp[default]>=2025.1.15",
+]
+
+[project.optional-dependencies]
+vision = [
+    "Pillow>=11,<13",
+    "pytesseract>=0.3.13,<1",
+]
+asr = [
+    "faster-whisper>=1.1,<2",
+    "av>=11,<19",
+]
+# Backwards-compatible aggregate for installations that explicitly want ASR + vision.
+media = [
+    "faster-whisper>=1.1,<2",
+    "av>=11,<19",
+    "Pillow>=11,<13",
+    "pytesseract>=0.3.13,<1",
+]
+
+dev = ["pytest>=8", "ruff>=0.17,<1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ai_knowledge_bot = ["migrations/*.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"

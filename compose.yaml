@@ -1,0 +1,66 @@
+services:
+  worker:
+    build:
+      context: .
+      args:
+        INSTALL_ASR: ${INSTALL_ASR:-false}
+    environment:
+      DATABASE_PATH: /data/bot.sqlite3
+      WORK_DIR: /data/tmp
+      ASR_ENABLED: ${ASR_ENABLED:-false}
+      WHISPER_MODEL: ${WHISPER_MODEL:-base}
+      MAX_VIDEO_DURATION_SEC: ${MAX_VIDEO_DURATION_SEC:-3600}
+      MAX_VIDEO_SIZE_MB: ${MAX_VIDEO_SIZE_MB:-350}
+      MAX_VIDEO_FRAMES: ${MAX_VIDEO_FRAMES:-12}
+      FRAME_INTERVAL_SEC: ${FRAME_INTERVAL_SEC:-30}
+      MIN_FREE_DISK_MB: ${MIN_FREE_DISK_MB:-1024}
+      FRAME_EXTRACTION_TIMEOUT_SEC: ${FRAME_EXTRACTION_TIMEOUT_SEC:-180}
+      OCR_TIMEOUT_SEC: ${OCR_TIMEOUT_SEC:-30}
+      MAX_CODEX_IMAGES: ${MAX_CODEX_IMAGES:-6}
+      RAG_MAX_SOURCES: ${RAG_MAX_SOURCES:-5}
+      RAG_SOURCE_MAX_CHARS: ${RAG_SOURCE_MAX_CHARS:-1800}
+      RAG_CONTEXT_MAX_CHARS: ${RAG_CONTEXT_MAX_CHARS:-9000}
+      RAG_WEB_MAX_SOURCES: ${RAG_WEB_MAX_SOURCES:-5}
+      RAG_WEB_SOURCE_MAX_CHARS: ${RAG_WEB_SOURCE_MAX_CHARS:-1800}
+      RAG_WEB_CACHE_TTL_SEC: ${RAG_WEB_CACHE_TTL_SEC:-900}
+      CHAT_CONTEXT_MAX_MESSAGES: ${CHAT_CONTEXT_MAX_MESSAGES:-8}
+      CHAT_CONTEXT_MAX_CHARS: ${CHAT_CONTEXT_MAX_CHARS:-3600}
+      CHAT_SUMMARY_TRIGGER_MESSAGES: ${CHAT_SUMMARY_TRIGGER_MESSAGES:-8}
+      CHAT_SUMMARY_TRIGGER_CHARS: ${CHAT_SUMMARY_TRIGGER_CHARS:-6000}
+      CODEX_HOME: /run/codex
+      CODEX_AUTH_CACHE_PATH: /data/codex-auth.enc.json
+      CODEX_AUTH_AGE_RECIPIENT: ${CODEX_AUTH_AGE_RECIPIENT:-}
+      SOPS_SECRETS_FILE: /run/secrets.enc.yaml
+      SOPS_AGE_KEY_FILE: /run/age/keys.txt
+    volumes:
+      - bot-data:/data
+      - ${SOPS_SECRETS_HOST_PATH:-./secrets.enc.yaml}:/run/secrets.enc.yaml:ro
+      - ${SOPS_AGE_KEY_HOST_PATH:-${HOME}/.config/sops/age/keys.txt}:/run/age/keys.txt:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,mode=1777
+      - /run/codex:rw,noexec,nosuid,size=16m,mode=0700,uid=10001,gid=10001
+    read_only: true
+    cap_drop:
+      - ALL
+    # Only the root bootstrap needs file access override and privilege drop;
+    # gosu clears these when it switches to botuser for the application.
+    cap_add:
+      - DAC_OVERRIDE
+      - SETUID
+      - SETGID
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 3g
+    cpus: 1.5
+    restart: unless-stopped
+    init: true
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  bot-data:
