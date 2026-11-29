@@ -7,6 +7,7 @@ secrets.enc.yaml
 .sops.yaml
 *.age
 *.agekey
+**/keys.txt
 *.key
 *.pem
 keys.txt
@@ -28,13 +29,61 @@ infra/
 assets/
 config/
 
-# Terraform state and private variables (infra is excluded above as well)
+# Terraform state, saved plans, CLI credentials, and crash recovery files.
+# The full infra/ tree is excluded above; these rules also protect files elsewhere.
 .terraform/
 **/.terraform/
 *.tfstate
 *.tfstate.*
+*.tfplan
+*.tfplan.*
+tfplan
+plan.out
+*.plan
+*.plan.out
+terraform.tfstate.backup
+crash.log
+crash.*.log
+.terraformrc
+**/.terraformrc
+terraform.rc
+**/terraform.rc
 *.tfvars
-!*.tfvars.example
+*.tfvars.json
+*.auto.tfvars
+*.auto.tfvars.json
+*.age
+*.agekey
+*.ppk
+id_rsa*
+id_ecdsa*
+id_ed25519*
+id_dsa*
+id_ed25519_sk*
+.ssh/
+**/.ssh/
+.netrc
+**/.netrc
+.docker/config.json
+**/.docker/config.json
+**/id_rsa
+**/id_ecdsa
+**/id_ed25519
+**/id_dsa
+
+# Jenkins home, credentials, build history, and Jenkins-specific workspaces
+.jenkins/
+**/.jenkins/
+jenkins_home/
+**/jenkins_home/
+JENKINS_HOME/
+**/JENKINS_HOME/
+**/jenkins/workspace/
+**/jenkins-workspace/
+**/jobs/**/builds/
+**/credentials.xml
+**/secrets/master.key
+**/secrets/hudson.util.Secret
 
 # Tests and local development artifacts
 tests/

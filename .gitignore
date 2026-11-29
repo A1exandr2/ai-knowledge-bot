@@ -24,15 +24,24 @@ secrets.enc.yaml
 .sops.yaml
 *.age
 *.agekey
+**/keys.txt
 *.enc
 *.key
 *.pem
 keys.txt
 auth.json
 **/auth.json
-id_rsa
-id_ecdsa
-id_ed25519
+.netrc
+**/.netrc
+.docker/config.json
+**/.docker/config.json
+.ssh/
+**/.ssh/
+id_rsa*
+id_ecdsa*
+id_ed25519*
+id_dsa*
+id_ed25519_sk*
 .codex/
 .aws/
 .agents/
@@ -94,11 +103,46 @@ downloads/
 node_modules/
 **/node_modules/
 
-# Future infrastructure state and private automation inputs
+# Terraform local state, plans, and CLI credentials. Keep *.tf, lock files,
+# and explicitly safe example variable files available to Git.
+.terraform/
 **/.terraform/
 *.tfstate
 *.tfstate.*
+*.tfplan
+*.tfplan.*
+tfplan
+plan.out
+*.plan
+*.plan.out
+terraform.tfstate.backup
+crash.log
+crash.*.log
+.terraformrc
+**/.terraformrc
+terraform.rc
+**/terraform.rc
 *.tfvars
+*.tfvars.json
+*.auto.tfvars
+*.auto.tfvars.json
 !*.tfvars.example
+!*.tfvars.json.example
+!*.auto.tfvars.example
+!*.auto.tfvars.json.example
 .ansible/
 **/vault-password*
+
+# Jenkins home, credentials, build history, and Jenkins-specific workspaces
+.jenkins/
+**/.jenkins/
+jenkins_home/
+**/jenkins_home/
+JENKINS_HOME/
+**/JENKINS_HOME/
+**/jenkins/workspace/
+**/jenkins-workspace/
+**/jobs/**/builds/
+**/credentials.xml
+**/secrets/master.key
+**/secrets/hudson.util.Secret
